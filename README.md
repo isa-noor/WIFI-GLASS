@@ -12,9 +12,11 @@ A colourful, Liquid Glass menu bar app for macOS that shows how your Wi-Fi is do
 
 Requires **macOS 26 (Tahoe) or later**.
 
+## ⬇️ [Download WiFi Glass for Mac](https://github.com/isa-noor/WIFI-GLASS/releases/latest/download/WiFi-Glass.dmg)
+
 ## Install
 
-1. Download `WiFi-Glass.dmg` from the [Releases](../../releases) page.
+1. Click the download link above. (On the Releases page, pick **WiFi-Glass.dmg**, not "Source code".)
 2. Open it and drag **WiFi Glass** into **Applications**.
 3. The first time you open it, macOS will say it can't verify the developer (the app isn't signed with a paid Apple account). Go to **System Settings → Privacy & Security** and click **Open Anyway**.
 4. Allow **Location** (only used so macOS reveals the Wi-Fi name) and **Local Network** (needed to see other devices).
