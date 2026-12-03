@@ -1,6 +1,16 @@
+<p align="center">
+  <img src="Explainer/screenshots/12-app-icon.png" width="128" alt="WiFi Glass icon">
+</p>
+
 # WiFi Glass
 
 A colourful, Liquid Glass menu bar app for macOS that shows how your Wi-Fi is doing at a glance.
+
+<p align="center">
+  <img src="Explainer/screenshots/01-full-dashboard.png" width="300" alt="Dashboard, Colourful theme">
+  &nbsp;&nbsp;
+  <img src="Explainer/screenshots/09-black-theme.png" width="300" alt="Dashboard, Black theme">
+</p>
 
 - **Traffic-light menu bar icon**: green, amber or red with your network's health. Bars show signal strength and sweep blue while Wi-Fi is switching.
 - **Live activity**: this Mac's download/upload graph and internet ping, updated every second.
@@ -13,6 +23,40 @@ A colourful, Liquid Glass menu bar app for macOS that shows how your Wi-Fi is do
 Requires **macOS 26 (Tahoe) or later**.
 
 ## ⬇️ [Download WiFi Glass for Mac](https://github.com/isa-noor/WIFI-GLASS/releases/latest/download/WiFi-Glass.dmg)
+
+## Screenshots
+
+*All screenshots use made-up demo data.*
+
+### Menu bar icon
+Green, amber or red at a glance. The bars sweep blue while Wi-Fi is changing.
+
+<img src="Explainer/screenshots/11-menu-bar-icon.png" width="520" alt="Menu bar icon states">
+
+### Live activity and speed test
+<img src="Explainer/screenshots/02-live-activity.png" width="420" alt="Live activity graph"> <img src="Explainer/screenshots/03-speed-test.png" width="420" alt="Speed test">
+
+### Traffic lights
+Signal, latency, speed and usage, each graded green, amber or red.
+
+<img src="Explainer/screenshots/04-traffic-lights-good.png" width="420" alt="Traffic lights, all good"><br>
+<img src="Explainer/screenshots/04-traffic-lights-fair.png" width="420" alt="Traffic lights, fair"><br>
+<img src="Explainer/screenshots/04-traffic-lights-poor.png" width="420" alt="Traffic lights, poor">
+
+### Network and details
+<img src="Explainer/screenshots/05-network-card.png" width="420" alt="Network card"><br>
+<img src="Explainer/screenshots/06-network-details.png" width="420" alt="Network details grid">
+
+### VPN detection
+<img src="Explainer/screenshots/07-vpn-detection.png" width="420" alt="VPN detection">
+
+### Devices on your network
+<img src="Explainer/screenshots/08-devices.png" width="420" alt="Device list">
+
+### Settings
+<img src="Explainer/screenshots/10-settings-colourful.png" width="380" alt="Settings, Colourful"> <img src="Explainer/screenshots/10-settings-black.png" width="380" alt="Settings, Black">
+
+For a full write-up of every feature, see [Explainer/EXPLAINER.md](Explainer/EXPLAINER.md).
 
 ## Install
 

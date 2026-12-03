@@ -230,6 +230,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 save(DashboardView(scrollable: false).environmentObject(model).frame(width: 420), to: p)
             }
         }
+        if let dir = path(after: "--shots") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [model] in
+                Screenshots.renderAll(model: model, to: dir)
+                NSApp.terminate(nil)
+            }
+        }
         if let p = path(after: "--snapshot-icon") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 30) { [model] in
                 let imgs = [0, 1, 2, 3, 4].map { model.statusImage(pulseStep: $0) }

@@ -745,12 +745,7 @@ struct SettingsView: View {
                 .padding(.bottom, 2)
 
                 group("Appearance") {
-                    Picker("Theme", selection: $m.blackTheme) {
-                        Text("Colourful").tag(false)
-                        Text("Black").tag(true)
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
+                    ThemePicker(black: $m.blackTheme)
                 }
 
                 group("General") {
@@ -769,8 +764,7 @@ struct SettingsView: View {
                         .fixedSize()
                     }
                 }
-                .toggleStyle(.switch)
-                .tint(Palette.pink)
+                .toggleStyle(GlassSwitch())
 
                 group("Menu bar") {
                     Text("The Wi-Fi icon turns green, amber or red with your network's health. Its bars show signal strength and sweep blue while Wi-Fi is switching. Right-click it for this menu.")
@@ -801,6 +795,67 @@ struct SettingsView: View {
             content()
         }
         .glassCard(radius: 20, padding: 14)
+    }
+}
+
+struct GlassSwitch: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack {
+            configuration.label
+            Spacer(minLength: 8)
+            ZStack(alignment: configuration.isOn ? .trailing : .leading) {
+                Capsule()
+                    .fill(configuration.isOn
+                          ? AnyShapeStyle(LinearGradient(colors: [Palette.pink, Palette.violet], startPoint: .leading, endPoint: .trailing))
+                          : AnyShapeStyle(Color.white.opacity(0.15)))
+                    .overlay(Capsule().strokeBorder(.white.opacity(0.25), lineWidth: 0.8))
+                    .frame(width: 44, height: 26)
+                Circle()
+                    .fill(.white)
+                    .frame(width: 22, height: 22)
+                    .padding(2)
+                    .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
+            }
+            .shadow(color: configuration.isOn ? Palette.pink.opacity(0.5) : .clear, radius: 6)
+            .contentShape(Capsule())
+            .onTapGesture {
+                withAnimation(.spring(duration: 0.25)) { configuration.isOn.toggle() }
+            }
+        }
+    }
+}
+
+struct ThemePicker: View {
+    @Binding var black: Bool
+
+    var body: some View {
+        HStack(spacing: 4) {
+            option("Colourful", icon: "paintpalette.fill", value: false)
+            option("Black", icon: "moon.fill", value: true)
+        }
+        .padding(3)
+        .background(.white.opacity(0.1), in: Capsule())
+    }
+
+    private func option(_ title: String, icon: String, value: Bool) -> some View {
+        let selected = black == value
+        return Button {
+            withAnimation(.spring(duration: 0.3)) { black = value }
+        } label: {
+            Label(title, systemImage: icon)
+                .font(.callout.weight(.semibold))
+                .foregroundStyle(.white.opacity(selected ? 1 : 0.65))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 7)
+                .background {
+                    if selected {
+                        Capsule().fill(LinearGradient(colors: value ? [Color(hex: 0x3A3A4A), Color(hex: 0x111118)] : [Palette.pink, Palette.violet],
+                                                      startPoint: .leading, endPoint: .trailing))
+                    }
+                }
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 }
 

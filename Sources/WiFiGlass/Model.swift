@@ -196,6 +196,11 @@ final class AppModel: ObservableObject {
     private let defaults = UserDefaults.standard
 
     init() {
+        // Demo mode: fictional data for screenshots. Nothing real is read or saved.
+        if CommandLine.arguments.contains("--demo") {
+            loadDemo(.good)
+            return
+        }
         customNames = defaults.dictionary(forKey: "customNames") as? [String: String] ?? [:]
         known = defaults.dictionary(forKey: "knownDevices") as? [String: Double] ?? [:]
         if let d = defaults.data(forKey: "lastSpeed"), let s = try? JSONDecoder().decode(SpeedResult.self, from: d) {
@@ -555,5 +560,93 @@ extension Color {
                   green: Double((hex >> 8) & 0xFF) / 255,
                   blue: Double(hex & 0xFF) / 255,
                   opacity: opacity)
+    }
+}
+
+// MARK: - Demo data (made-up network used for screenshots)
+
+enum DemoScenario { case good, fair, poor, vpn }
+
+extension AppModel {
+    func loadDemo(_ scenario: DemoScenario) {
+        var w = WiFiInfo()
+        w.interfaceName = "en0"; w.powerOn = true; w.connected = true
+        w.ssid = "Home-5G"; w.noise = -92; w.txRate = 1200
+        w.channel = 36; w.band = "5 GHz"; w.width = "80 MHz"; w.phy = "Wi-Fi 6"; w.security = "WPA3"
+        locationAuthorized = true
+        localIP = "192.168.1.20"; netmask = "255.255.255.0"; mac = "a4:83:e7:10:20:30"
+        gateway = "192.168.1.1"
+        publicInfo = PublicInfo(ip: "203.0.113.42", org: "Example Broadband", city: "London", country: "GB")
+        vpn = nil
+
+        func wave(_ base: Double, _ amp: Double, _ seed: Double) -> [Double] {
+            (0..<60).map { i in
+                let x = Double(i)
+                return max(0, base + amp * sin(x / 4 + seed) + amp * 0.6 * sin(x / 1.7 + seed * 2) + (i % 13 == 0 ? amp * 1.8 : 0))
+            }
+        }
+        var latencies: [Double?] = (0..<30).map { 16 + 5 * sin(Double($0) / 3) }
+
+        switch scenario {
+        case .good, .vpn:
+            w.rssi = -52
+            rxHistory = wave(2_200_000, 900_000, 0.3); txHistory = wave(300_000, 150_000, 1.1)
+            speed = SpeedResult(down: 412_000_000, up: 48_000_000, rpm: 1450, rtt: 14, date: Date().addingTimeInterval(-240))
+            routerLatency = 3
+        case .fair:
+            w.rssi = -68
+            rxHistory = wave(4_500_000, 1_200_000, 0.3); txHistory = wave(600_000, 200_000, 1.1)
+            latencies = (0..<30).map { 72 + 12 * sin(Double($0) / 3) }
+            latencies[25] = nil
+            speed = SpeedResult(down: 60_000_000, up: 8_000_000, rpm: 420, rtt: 38, date: Date().addingTimeInterval(-600))
+            routerLatency = 9
+        case .poor:
+            w.rssi = -80
+            rxHistory = wave(1_400_000, 300_000, 0.3); txHistory = wave(200_000, 80_000, 1.1)
+            latencies = (0..<30).map { 150 + 40 * sin(Double($0) / 3) }
+            for i in [19, 22, 25, 28] { latencies[i] = nil }
+            speed = SpeedResult(down: 12_000_000, up: 2_000_000, rpm: 90, rtt: 95, date: Date().addingTimeInterval(-900))
+            routerLatency = 41
+        }
+        if scenario == .vpn {
+            vpn = VPNInfo(interface: "utun4", ip: "10.8.0.2")
+            publicInfo = PublicInfo(ip: "198.51.100.17", org: "Example VPN Service", city: "Amsterdam", country: "NL")
+        }
+        wifi = w
+        rxRate = rxHistory.last ?? 0
+        txRate = txHistory.last ?? 0
+        latencyHistory = latencies
+        latency = latencies.last ?? nil
+
+        customNames = [:]
+        let apple = "Apple"
+        devices = [
+            Device(ip: "192.168.1.1", mac: "10:0c:6b:00:00:01", hostname: nil, vendor: "Netgear", isGateway: true),
+            Device(ip: "192.168.1.20", mac: "a4:83:e7:10:20:30", hostname: "MacBook Pro", vendor: apple, isSelf: true),
+            Device(ip: "192.168.1.23", mac: "f0:18:98:00:00:23", vendor: apple),
+            Device(ip: "192.168.1.24", mac: "d0:03:4b:00:00:24", vendor: apple),
+            Device(ip: "192.168.1.31", mac: "48:a6:b8:00:00:31", vendor: "Sonos"),
+            Device(ip: "192.168.1.35", mac: "00:80:77:00:00:35", vendor: "Brother Industries"),
+            Device(ip: "192.168.1.40", mac: "6a:2f:11:00:00:40", vendor: nil),
+            Device(ip: "192.168.1.42", mac: "24:0a:c4:00:00:42", vendor: "Espressif"),
+            Device(ip: "192.168.1.47", mac: "f0:18:98:00:00:47", vendor: apple),
+            Device(ip: "192.168.1.52", mac: "00:d9:d1:00:00:52", vendor: "Sony Interactive Entertainment"),
+            Device(ip: "192.168.1.58", mac: "8c:77:12:00:00:58", vendor: "Samsung Electronics"),
+            Device(ip: "192.168.1.61", mac: "00:17:88:00:00:61", vendor: "Signify"),
+            Device(ip: "192.168.1.66", mac: "3c:22:fb:00:00:66", vendor: nil, isNew: true),
+        ]
+        bonjour = [
+            "192.168.1.23": BonjourHit(name: "Alex's iPhone", priority: 0, model: "iPhone17,1", types: ["_companion-link"]),
+            "192.168.1.24": BonjourHit(name: "Living Room", priority: 1, model: "AppleTV14,1", types: ["_airplay"]),
+            "192.168.1.31": BonjourHit(name: "Kitchen", priority: 2, model: nil, types: ["_sonos", "_raop"]),
+            "192.168.1.35": BonjourHit(name: "Office Printer", priority: 4, model: "HL-L2350DW", types: ["_ipp"]),
+            "192.168.1.47": BonjourHit(name: "Sam's iPad", priority: 0, model: "iPad14,1", types: ["_companion-link"]),
+            "192.168.1.52": BonjourHit(name: "PlayStation 5", priority: 4, model: nil, types: []),
+            "192.168.1.61": BonjourHit(name: "Hue Bridge", priority: 4, model: "BSB002", types: ["_hap"]),
+        ]
+        lastScan = Date()
+        scanning = false
+        speedTesting = false
+        localNetworkBlocked = false
     }
 }
